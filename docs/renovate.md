@@ -32,8 +32,9 @@ no date, such as an image on ghcr.io.
 Refreshing the lock files updates the indirect dependencies. It has no
 release date Renovate could wait for, so the package manager has to hold
 back what is too young: a pnpm project sets `minimumReleaseAge: 10080`
-(minutes, seven days) in its `pnpm-workspace.yaml`. Cargo has no such
-setting; there CI alone decides.
+(minutes, seven days) in its `pnpm-workspace.yaml`, and a Cargo project on
+Rust 1.100 or later `global-min-publish-age = "7 days"` under `[registry]`
+in its `.cargo/config.toml`. With an older Rust CI alone decides.
 
 Renovate learns of a security fix from GitHub: the repository needs
 Dependabot alerts enabled, and the app read access to them. Without them a
