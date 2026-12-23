@@ -23,7 +23,7 @@
       "description": "A new major may need work: merged by hand after its upgrade guide",
       "matchUpdateTypes": ["major"],
       "automerge": false,
-      "assignees": ["twiesing"]
+      "assignees": ["fabianhueske", "twiesing"]
     },
     {
       "description": "These presets are named by their major's tag, which moves with every release",
