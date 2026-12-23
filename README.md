@@ -13,6 +13,9 @@ instead of carrying its own steps.
 What a Dockerfile needs to build with them, and to build fast, is in
 [docs/dockerfile.md](docs/dockerfile.md).
 
+The Renovate configuration the repositories share is in `renovate/`
+([docs/renovate.md](docs/renovate.md)).
+
 ## Calling them
 
 A repository calls a workflow by its major version, which moves with
@@ -76,7 +79,8 @@ jobs:
 | `scripts/build.sh` | the image build of `image.yml` and `astro.yml`; they fetch it at the commit they are called at |
 | `deploy/` | the action `deploy.yml` runs, with its test against a real webhook |
 | `test/` | what `test.yml` builds: an image, a site, a prepared build, a project with a package from GitHub's npm registry, and `test/build.sh`, the cases of `scripts/build.sh` |
-| `docs/` | one page a workflow, and the Dockerfile's |
+| `renovate/` | the Renovate presets, checked by `test.yml` |
+| `docs/` | one page a workflow, the Dockerfile's and the presets' |
 
 Actions of others are named by their major version in here.
 
@@ -85,8 +89,8 @@ Actions of others are named by their major version in here.
 A change is pushed to `main`, where `test.yml` runs every workflow on
 GitHub's runners (this repository is public, and the organization's
 runners serve private ones only) together with shellcheck, actionlint,
-`test/build.sh` and the deploy action's test. What only shows on the
-organization's runners (their older Buildah, their network) is tried from
+Renovate's config validator, `test/build.sh` and the deploy action's
+test. What only shows on the organization's runners (their older Buildah, their network) is tried from
 a branch of a private repository that calls the workflow by its commit
 instead of `v1`.
 

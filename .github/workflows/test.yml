@@ -130,6 +130,7 @@ jobs:
       # With the runner labels of .github/actionlint.yaml, and without
       # the job context's workflow_sha, which this actionlint does not know.
       - run: docker run --rm -v "$PWD:/repo:ro" -w /repo docker.io/rhysd/actionlint:1.7.7 -color
+      - run: docker run --rm -v "$PWD:/repo:ro" -w /repo ghcr.io/renovatebot/renovate:45.38.0 renovate-config-validator --strict --no-global renovate/default.json renovate/weekly.json renovate/astro.json
 
   # The runner builds first: what it left takes the place of the
   # Dockerfile's stage, and its pnpm store is in the build.
