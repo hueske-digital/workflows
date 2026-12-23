@@ -1,7 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Updates on Saturdays, the minor, patch and digest ones in one pull request.",
+  "description": "Updates on Saturdays, the minor, patch and digest ones in one pull request, the refreshed lock files in another.",
   "schedule": ["* * * * 6"],
+  "lockFileMaintenance": { "schedule": ["* * * * 6"] },
   "rangeStrategy": "bump",
   "packageRules": [
     {
