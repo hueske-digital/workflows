@@ -16,7 +16,7 @@ extends the presets it needs in its `renovate.json`:
 
 | Preset | |
 |---|---|
-| `default` | a release waits seven days; minor, patch and digest updates, and on Mondays the refreshed lock files, are merged once CI is green, between 7:00 and 21:59 in Berlin; a major is assigned to twiesing |
+| `default` | a release waits seven days; minor, patch and digest updates, and on Mondays the refreshed lock files, are merged once CI is green, between 7:00 and 21:59 in Berlin; a major is assigned to fabianhueske and twiesing |
 | `weekly` | for sites and applications, where a merge deploys: updates on Saturdays, the minor, patch and digest ones in one pull request, the refreshed lock files in another |
 | `astro` | Astro's majors together with its integrations', TypeScript below 7 |
 
