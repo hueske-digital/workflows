@@ -38,7 +38,12 @@ in its `.cargo/config.toml`. With an older Rust CI alone decides.
 
 Renovate learns of a security fix from GitHub: the repository needs
 Dependabot alerts enabled, and the app read access to them. Without them a
-security fix waits like any other release.
+security fix waits like any other release. With them Renovate does not wait,
+and lifts the package manager's wait: in a pnpm project for the fixed
+version, by an entry in `minimumReleaseAgeExclude`; in a Cargo project for
+that whole `cargo update`. A fix that needs other new releases, as Next.js
+does with its `@next/*` packages, fails in pnpm until those are added to
+`minimumReleaseAgeExclude` by hand.
 
 Renovate merges only what CI has checked: a repository
 without CI on pull requests gets the pull requests and merges them by
