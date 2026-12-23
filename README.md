@@ -8,6 +8,7 @@ instead of carrying its own steps.
 | `image.yml` | builds an image with Buildah and pushes it to ghcr.io | [docs/image.md](docs/image.md) |
 | `astro.yml` | checks an Astro site, builds it and packs it into its image | [docs/astro.md](docs/astro.md) |
 | `node.yml` | checks a Node project with pnpm | [docs/node.md](docs/node.md) |
+| `rust.yml` | checks a Rust project with Cargo | [docs/rust.md](docs/rust.md) |
 | `deploy.yml` | asks a host to deploy a stack's new image and waits for it | [docs/deploy.md](docs/deploy.md) |
 
 What a Dockerfile needs to build with them, and to build fast, is in
@@ -72,11 +73,11 @@ jobs:
 
 | Path | |
 |---|---|
-| `.github/workflows/` | the four workflows, and `test.yml`, which runs them |
+| `.github/workflows/` | the five workflows, and `test.yml`, which runs them |
 | `mittwald/` | an action that deploys a container stack to mittwald without a Docker daemon ([mittwald/README.md](mittwald/README.md)) |
 | `scripts/build.sh` | the image build of `image.yml` and `astro.yml`; they fetch it at the commit they are called at |
 | `deploy/` | the action `deploy.yml` runs, with its test against a real webhook |
-| `test/` | what `test.yml` builds: an image, a site, a prepared build, a project with a package from GitHub's npm registry, and `test/build.sh`, the cases of `scripts/build.sh` |
+| `test/` | what `test.yml` builds: an image, a site, a prepared build, a project with a package from GitHub's npm registry, a Rust crate, and `test/build.sh`, the cases of `scripts/build.sh` |
 | `docs/` | one page a workflow, and the Dockerfile's |
 
 Actions of others are named by their major version in here.

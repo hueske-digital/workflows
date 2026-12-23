@@ -3,7 +3,7 @@ name: test
 # Builds test/image with image.yml on GitHub's runners and runs the result on
 # both architectures, runs the deploy action against a real webhook, and
 # runs the cases of scripts/build.sh (test/build.sh), installs test/packages
-# from GitHub's npm registry with node.yml, and builds test/site
+# from GitHub's npm registry with node.yml, checks test/rust with rust.yml, and builds test/site
 # with astro.yml, whose image must hold the dist/ of the runner. This repository is public: the organization's own
 # runners serve private repositories only, where image.yml takes them.
 on:
@@ -117,6 +117,20 @@ jobs:
       run: |
         node --input-type=module -e "await import('@hueske-digital/dexcom-ts')"
         test ! -e "$RUNNER_TEMP/npmrc"
+      runner: github
+
+  rust:
+    uses: ./.github/workflows/rust.yml
+    permissions:
+      contents: read
+    with:
+      directory: test/rust
+      system-packages: libusb-1.0-0-dev pkg-config
+      run: |
+        cargo fmt --all --check
+        cargo clippy --locked --workspace --all-targets -- -D warnings
+        cargo test --locked --workspace
+        pkg-config --exists libusb-1.0
       runner: github
 
   lint:
