@@ -1,0 +1,17 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "What an Astro site adds.",
+  "packageRules": [
+    {
+      "description": "A new major of Astro comes with those of its integrations",
+      "matchPackageNames": ["astro", "@astrojs/**", "astro-**"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "astro"
+    },
+    {
+      "description": "astro check does not support TypeScript 7 yet",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    }
+  ]
+}
