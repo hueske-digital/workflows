@@ -1,15 +1,20 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "What every repository shares: a release waits seven days; minor, patch and digest updates are merged by day once CI is green, majors by hand.",
+  "description": "What every repository shares: a release waits seven days; minor, patch and digest updates and a weekly refresh of the lock files are merged by day once CI is green, majors by hand.",
   "extends": ["config:recommended", ":semanticCommits"],
   "timezone": "Europe/Berlin",
   "minimumReleaseAge": "7 days",
   "minimumReleaseAgeBehaviour": "timestamp-optional",
   "platformAutomerge": false,
+  "lockFileMaintenance": {
+    "description": "Brings the indirect dependencies up to date, which Renovate does not update one by one",
+    "enabled": true,
+    "schedule": ["* 7-11 * * 1"]
+  },
   "packageRules": [
     {
-      "description": "Minor, patch and digest updates are merged once CI is green, by day: in many repositories the merge deploys",
-      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "description": "Minor, patch and digest updates and the refreshed lock files are merged once CI is green, by day: in many repositories the merge deploys",
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest", "lockFileMaintenance"],
       "automerge": true,
       "automergeSchedule": ["* 7-21 * * *"]
     },

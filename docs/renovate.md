@@ -16,8 +16,8 @@ extends the presets it needs in its `renovate.json`:
 
 | Preset | |
 |---|---|
-| `default` | a release waits seven days; minor, patch and digest updates are merged once CI is green, between 7:00 and 21:59 in Berlin; a major is assigned to twiesing |
-| `weekly` | for sites and applications, where a merge deploys: updates on Saturdays, the minor, patch and digest ones in one pull request |
+| `default` | a release waits seven days; minor, patch and digest updates, and on Mondays the refreshed lock files, are merged once CI is green, between 7:00 and 21:59 in Berlin; a major is assigned to twiesing |
+| `weekly` | for sites and applications, where a merge deploys: updates on Saturdays, the minor, patch and digest ones in one pull request, the refreshed lock files in another |
 | `astro` | Astro's majors together with its integrations', TypeScript below 7 |
 
 A repository adds its own next to `extends`: `packageRules` and
@@ -28,6 +28,13 @@ preset's.
 Two kinds of update do not wait: a security fix, which also comes on any
 day and in a pull request of its own, and a release whose registry names
 no date, such as an image on ghcr.io.
+
+Refreshing the lock files updates the indirect dependencies. It has no
+release date Renovate could wait for, so the package manager has to hold
+back what is too young: a pnpm project sets `minimumReleaseAge: 10080`
+(minutes, seven days) in its `pnpm-workspace.yaml`, and a Cargo project on
+Rust 1.100 or later `global-min-publish-age = "7 days"` under `[registry]`
+in its `.cargo/config.toml`. With an older Rust CI alone decides.
 
 Renovate learns of a security fix from GitHub: the repository needs
 Dependabot alerts enabled, and the app read access to them. Without them a
