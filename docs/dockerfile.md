@@ -86,31 +86,25 @@ What costs time on the runners is not what one expects from Docker.
 
 ## An Astro site
 
-The workflow asks two things of the Dockerfile: a stage named `build`
-(the input `stage`) that leaves the site in `/app/dist` (`stage-path`).
-Two forms are in use.
+A site whose image is Node and `dist/` needs no Dockerfile
+([astro.md](astro.md)). Of one the site brings the workflow asks two
+things: a stage named `build` (the input `stage`) that leaves the site in
+`/app/dist` (`stage-path`). Two forms are in use.
 
 **Bundled**, the default for a site: `vite: { ssr: { noExternal: true } }`
 in `astro.config.ts` puts the dependencies of the server's endpoints into
-`dist/server`, and the image is Node and `dist/`.
+`dist/server`, and the image is Node and `dist/`, as in
+[`docker/astro.Dockerfile`](../docker/astro.Dockerfile). A site that adds
+to it (a data directory, say) writes the same with a stage before it:
 
 ```dockerfile
-FROM node:26-alpine AS build
+FROM docker.io/library/node:26-alpine AS build
 RUN npm install -g corepack@latest && corepack enable
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN corepack install && pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build
-
-FROM node:26-alpine AS runtime
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=4321 ASTRO_NODE_LOGGING=disabled
-WORKDIR /app
-USER node
-EXPOSE 4321
-CMD ["node", "--import", "data:text/javascript,process.on('SIGTERM',()=>process.exit(0))", "./dist/server/entry.mjs"]
-
-COPY --from=build /app/dist ./dist
 ```
 
 **With `node_modules`**, as Astro's Docker recipe has it, for a site whose

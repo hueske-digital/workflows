@@ -4,7 +4,7 @@ name: test
 # both architectures, runs the deploy action against a real webhook, and
 # runs the cases of scripts/build.sh (test/build.sh), installs test/packages
 # from GitHub's npm registry with node.yml, checks test/rust with rust.yml, and builds test/site
-# with astro.yml, whose image must hold the dist/ of the runner. This repository is public: the organization's own
+# with astro.yml, whose image must hold the dist/ of the runner, and test/plain-site, which has no Dockerfile. This repository is public: the organization's own
 # runners serve private repositories only, where image.yml takes them.
 on:
   push:
@@ -91,6 +91,41 @@ jobs:
           set -euo pipefail
           printf '%s' "$TOKEN" | podman login --username "$GITHUB_ACTOR" --password-stdin ghcr.io
           [ "$(podman run --rm "$IMAGE")" = "the runner true" ]
+
+  # A site without a Dockerfile, which gets docker/astro.Dockerfile.
+  plain-site:
+    uses: ./.github/workflows/astro.yml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      directory: test/plain-site
+      image: ghcr.io/hueske-digital/workflows/test-plain-site
+      arch: amd64
+      checks: ''
+      push: ${{ github.event_name != 'pull_request' }}
+      runner: github
+
+  # It serves on 4321 with a read-only root, and ends on SIGTERM with 0.
+  plain-site-run:
+    if: needs.plain-site.outputs.built == 'true' && needs.plain-site.outputs.digest != ''
+    needs: plain-site
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      packages: read
+    steps:
+      - shell: bash
+        env:
+          IMAGE: ${{ needs.plain-site.outputs.image }}@${{ needs.plain-site.outputs.digest }}
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$TOKEN" | podman login --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+          podman run --detach --name site --read-only --publish 127.0.0.1:4321:4321 "$IMAGE"
+          [ "$(curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:4321/)" = "the shared Dockerfile" ]
+          podman stop site
+          [ "$(podman inspect --format '{{.State.ExitCode}}' site)" = 0 ]
 
   node:
     uses: ./.github/workflows/node.yml

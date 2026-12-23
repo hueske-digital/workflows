@@ -4,7 +4,9 @@
 #   images and fonts kept between runs, the scripts of checks-after, then
 #   the image, where the dist/ of the runner takes the place of the
 #   Dockerfile's stage that builds the site: that stage is not run.
-# The Dockerfile still builds alone (docker build .), with its own stage.
+# A site without a Dockerfile gets docker/astro.Dockerfile of this
+# repository; one with its own still builds alone (docker build .), with
+# its own stage.
 # A scheduled run builds only when a base image changed or latest is
 # stale-days old, as in image.yml, and then skips the site's build too.
 # It runs on the organization's own runners; a public repository passes
@@ -52,7 +54,7 @@ on:
         type: string
         default: /app/dist
       file:
-        description: The Dockerfile, from the repository's root; Dockerfile of the site's directory without it.
+        description: The Dockerfile, from the repository's root; without it Dockerfile of the site's directory, or docker/astro.Dockerfile of hueske-digital/workflows where the site has none.
         type: string
         default: ''
       build-args:
@@ -136,15 +138,27 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # scripts/build.sh of the commit this workflow is called at.
-      - env:
-          SCRIPT: https://raw.githubusercontent.com/${{ job.workflow_repository }}/${{ job.workflow_sha }}/scripts/build.sh
-        run: curl --fail --silent --show-error --location --retry 3 --max-time 30 --output "$RUNNER_TEMP/build.sh" "$SCRIPT"
+      # scripts/build.sh of the commit this workflow is called at, and for a
+      # site without a Dockerfile that commit's docker/astro.Dockerfile.
+      - id: files
+        working-directory: .
+        env:
+          SOURCE: https://raw.githubusercontent.com/${{ job.workflow_repository }}/${{ job.workflow_sha }}
+        run: |
+          set -euo pipefail
+          fetch() { curl --fail --silent --show-error --location --retry 3 --max-time 30 --output "$RUNNER_TEMP/$2" "$SOURCE/$1"; }
+          fetch scripts/build.sh build.sh
+          if [ -z "$FILE" ] && [ ! -e "$CONTEXT/Dockerfile" ]; then
+            fetch docker/astro.Dockerfile astro.Dockerfile
+            FILE=$RUNNER_TEMP/astro.Dockerfile
+          fi
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
       # Whether this run builds: a scheduled one may have nothing to do.
       - id: due
         working-directory: .
         env:
           CHECK_ONLY: true
+          FILE: ${{ steps.files.outputs.file }}
         run: bash "$RUNNER_TEMP/build.sh"
       - if: steps.due.outputs.built == 'true'
         env:
@@ -249,4 +263,5 @@ jobs:
         working-directory: .
         env:
           BUILD_CONTEXTS: ${{ inputs.stage }}=${{ runner.temp }}/stage
+          FILE: ${{ steps.files.outputs.file }}
         run: bash "$RUNNER_TEMP/build.sh"
