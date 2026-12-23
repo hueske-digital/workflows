@@ -16,8 +16,8 @@ extends the presets it needs in its `renovate.json`:
 
 | Preset | |
 |---|---|
-| `default` | a release waits seven days; minor, patch and digest updates are merged once CI is green |
-| `weekly` | updates on Saturdays, the minor, patch and digest ones in one pull request |
+| `default` | a release waits seven days; minor, patch and digest updates are merged once CI is green, between 7:00 and 21:59 in Berlin; a major is assigned to twiesing |
+| `weekly` | for sites and applications, where a merge deploys: updates on Saturdays, the minor, patch and digest ones in one pull request |
 | `astro` | Astro's majors together with its integrations', TypeScript below 7 |
 
 A repository adds its own next to `extends`: `packageRules` and

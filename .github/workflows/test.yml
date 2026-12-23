@@ -3,7 +3,7 @@ name: test
 # Builds test/image with image.yml on GitHub's runners and runs the result on
 # both architectures, runs the deploy action against a real webhook, and
 # runs the cases of scripts/build.sh (test/build.sh), installs test/packages
-# from GitHub's npm registry with node.yml, and builds test/site
+# from GitHub's npm registry with node.yml, checks test/rust with rust.yml, and builds test/site
 # with astro.yml, whose image must hold the dist/ of the runner. This repository is public: the organization's own
 # runners serve private repositories only, where image.yml takes them.
 on:
@@ -119,14 +119,28 @@ jobs:
         test ! -e "$RUNNER_TEMP/npmrc"
       runner: github
 
+  rust:
+    uses: ./.github/workflows/rust.yml
+    permissions:
+      contents: read
+    with:
+      directory: test/rust
+      system-packages: libusb-1.0-0-dev pkg-config
+      run: |
+        cargo fmt --all --check
+        cargo clippy --locked --workspace --all-targets -- -D warnings
+        cargo test --locked --workspace
+        pkg-config --exists libusb-1.0
+      runner: github
+
   lint:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: shellcheck scripts/*.sh test/*.sh deploy/test/*.sh
+      - run: shellcheck scripts/*.sh test/*.sh deploy/test/*.sh mittwald/*.sh
       # With the runner labels of .github/actionlint.yaml, and without
       # the job context's workflow_sha, which this actionlint does not know.
       - run: docker run --rm -v "$PWD:/repo:ro" -w /repo docker.io/rhysd/actionlint:1.7.7 -color
@@ -179,16 +193,44 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: deploy/test/run.sh
+
+  # The program runs, reads the stack file and is refused by mittwald's API.
+  mittwald:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: deploy
+        continue-on-error: true
+        uses: ./mittwald
+        env:
+          APP_IMAGE: docker.io/library/nginx:alpine
+        with:
+          api_token: invalid
+          stack_id: 00000000-0000-4000-8000-000000000000
+          stack_file: test/mittwald/stack.yml
+      - env:
+          OUTCOME: ${{ steps.deploy.outcome }}
+          INPUT_API_TOKEN: invalid
+          INPUT_STACK_ID: 00000000-0000-4000-8000-000000000000
+          INPUT_STACK_FILE: test/mittwald/stack.yml
+          APP_IMAGE: docker.io/library/nginx:alpine
+        run: |
+          [ "$OUTCOME" = failure ]
+          IMAGE=$(sed -n 's/^ *IMAGE: //p' mittwald/action.yml) mittwald/deploy.sh > log 2>&1 && exit 1
+          grep -q 'Unauthenticated' log
 
   build-script:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: test/build.sh

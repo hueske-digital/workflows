@@ -8,6 +8,7 @@ instead of carrying its own steps.
 | `image.yml` | builds an image with Buildah and pushes it to ghcr.io | [docs/image.md](docs/image.md) |
 | `astro.yml` | checks an Astro site, builds it and packs it into its image | [docs/astro.md](docs/astro.md) |
 | `node.yml` | checks a Node project with pnpm | [docs/node.md](docs/node.md) |
+| `rust.yml` | checks a Rust project with Cargo | [docs/rust.md](docs/rust.md) |
 | `deploy.yml` | asks a host to deploy a stack's new image and waits for it | [docs/deploy.md](docs/deploy.md) |
 
 What a Dockerfile needs to build with them, and to build fast, is in
@@ -75,14 +76,17 @@ jobs:
 
 | Path | |
 |---|---|
-| `.github/workflows/` | the four workflows, and `test.yml`, which runs them |
+| `.github/workflows/` | the five workflows, and `test.yml`, which runs them |
+| `mittwald/` | an action that deploys a container stack to mittwald without a Docker daemon ([mittwald/README.md](mittwald/README.md)) |
 | `scripts/build.sh` | the image build of `image.yml` and `astro.yml`; they fetch it at the commit they are called at |
 | `deploy/` | the action `deploy.yml` runs, with its test against a real webhook |
-| `test/` | what `test.yml` builds: an image, a site, a prepared build, a project with a package from GitHub's npm registry, and `test/build.sh`, the cases of `scripts/build.sh` |
+| `test/` | what `test.yml` builds: an image, a site, a prepared build, a project with a package from GitHub's npm registry, a Rust crate, and `test/build.sh`, the cases of `scripts/build.sh` |
 | `renovate/` | the Renovate presets, checked by `test.yml` |
 | `docs/` | one page a workflow, the Dockerfile's and the presets' |
 
-Actions of others are named by their major version in here.
+Actions of others are called by their commit in here, with the version in a
+comment: a tag can be moved to other code, which would run on the
+organization's runners.
 
 ## Changing and releasing
 
@@ -90,9 +94,9 @@ A change is pushed to `main`, where `test.yml` runs every workflow on
 GitHub's runners (this repository is public, and the organization's
 runners serve private ones only) together with shellcheck, actionlint,
 Renovate's config validator, `test/build.sh` and the deploy action's
-test. What only shows on the organization's runners (their older Buildah, their network) is tried from
-a branch of a private repository that calls the workflow by its commit
-instead of `v1`.
+test. What only shows on the organization's runners (their older Buildah,
+their network) is tried from a branch of a private repository that calls
+the workflow by its commit instead of `v1`.
 
 A release is a tag `v1.x.y` on a commit whose test was green, and `v1`
 moved to it: every caller has it with its next run.

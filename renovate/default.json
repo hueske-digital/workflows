@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "What every repository shares: a release waits seven days, and minor, patch and digest updates are merged once CI is green.",
+  "description": "What every repository shares: a release waits seven days; minor, patch and digest updates are merged by day once CI is green, majors by hand.",
   "extends": ["config:recommended", ":semanticCommits"],
   "timezone": "Europe/Berlin",
   "minimumReleaseAge": "7 days",
@@ -8,9 +8,16 @@
   "platformAutomerge": false,
   "packageRules": [
     {
-      "description": "Minor, patch and digest updates are merged once CI is green",
+      "description": "Minor, patch and digest updates are merged once CI is green, by day: in many repositories the merge deploys",
       "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
-      "automerge": true
+      "automerge": true,
+      "automergeSchedule": ["* 7-21 * * *"]
+    },
+    {
+      "description": "A new major may need work: merged by hand after its upgrade guide",
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "assignees": ["twiesing"]
     },
     {
       "description": "These presets are named by their major's tag, which moves with every release",
