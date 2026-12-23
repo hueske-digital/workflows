@@ -29,6 +29,10 @@ Two kinds of update do not wait: a security fix, which also comes on any
 day and in a pull request of its own, and a release whose registry names
 no date, such as an image on ghcr.io.
 
+Renovate learns of a security fix from GitHub: the repository needs
+Dependabot alerts enabled, and the app read access to them. Without them a
+security fix waits like any other release.
+
 Renovate merges only what CI has checked: a repository
 without CI on pull requests gets the pull requests and merges them by
 hand. The Renovate app must be allowed to access the repository.
