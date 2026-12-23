@@ -133,7 +133,7 @@ jobs:
         shell: bash
         working-directory: ${{ inputs.directory }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # scripts/build.sh of the commit this workflow is called at.
@@ -162,11 +162,11 @@ jobs:
             exit 1
           fi
       - if: steps.due.outputs.built == 'true'
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: ${{ inputs.directory }}/package.json
       - if: steps.due.outputs.built == 'true'
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ${{ inputs.directory }}/${{ inputs.node-version-file }}
       # pnpm's store, kept between runs under the lockfile's hash; a changed
@@ -179,7 +179,7 @@ jobs:
         run: echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
       - id: pnpm-cache
         if: steps.due.outputs.built == 'true'
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.store.outputs.path }}
           key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles(format('{0}/pnpm-lock.yaml', inputs.directory)) }}
@@ -191,7 +191,7 @@ jobs:
         working-directory: ${{ inputs.directory }}
         run: pnpm store prune
       - if: steps.due.outputs.built == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && steps.pnpm-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.store.outputs.path }}
           key: ${{ steps.pnpm-cache.outputs.cache-primary-key }}
@@ -210,7 +210,7 @@ jobs:
       # default branch saves, under the run's own key.
       - id: astro-cache
         if: steps.due.outputs.built == 'true'
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ inputs.directory }}/${{ inputs.cache }}
           key: astro-${{ inputs.arch }}-${{ hashFiles(format('{0}/pnpm-lock.yaml', inputs.directory)) }}-${{ github.run_id }}
@@ -220,7 +220,7 @@ jobs:
       - if: steps.due.outputs.built == 'true'
         run: pnpm run build
       - if: steps.due.outputs.built == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ inputs.directory }}/${{ inputs.cache }}
           key: ${{ steps.astro-cache.outputs.cache-primary-key }}

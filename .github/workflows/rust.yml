@@ -65,7 +65,7 @@ jobs:
           sudo=$([ "$(id -u)" = 0 ] || echo sudo)
           $sudo apt-get update
           $sudo apt-get install -y --no-install-recommends -- "${names[@]}"
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # The first call of cargo installs what rust-toolchain.toml names, with
@@ -76,7 +76,7 @@ jobs:
           rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
       # Only the default branch saves the cache, so that a pull request
       # uploads nothing.
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: ${{ inputs.directory }}
           save-if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}

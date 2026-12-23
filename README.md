@@ -80,7 +80,9 @@ jobs:
 | `test/` | what `test.yml` builds: an image, a site, a prepared build, a project with a package from GitHub's npm registry, a Rust crate, and `test/build.sh`, the cases of `scripts/build.sh` |
 | `docs/` | one page a workflow, and the Dockerfile's |
 
-Actions of others are named by their major version in here.
+Actions of others are called by their commit in here, with the version in a
+comment: a tag can be moved to other code, which would run on the
+organization's runners.
 
 ## Changing and releasing
 
