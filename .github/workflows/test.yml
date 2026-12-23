@@ -140,7 +140,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: shellcheck scripts/*.sh test/*.sh deploy/test/*.sh
+      - run: shellcheck scripts/*.sh test/*.sh deploy/test/*.sh mittwald/*.sh
       # With the runner labels of .github/actionlint.yaml, and without
       # the job context's workflow_sha, which this actionlint does not know.
       - run: docker run --rm -v "$PWD:/repo:ro" -w /repo docker.io/rhysd/actionlint:1.7.7 -color
@@ -196,6 +196,34 @@ jobs:
         with:
           persist-credentials: false
       - run: deploy/test/run.sh
+
+  # The program runs, reads the stack file and is refused by mittwald's API.
+  mittwald:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: deploy
+        continue-on-error: true
+        uses: ./mittwald
+        env:
+          APP_IMAGE: docker.io/library/nginx:alpine
+        with:
+          api_token: invalid
+          stack_id: 00000000-0000-4000-8000-000000000000
+          stack_file: test/mittwald/stack.yml
+      - env:
+          OUTCOME: ${{ steps.deploy.outcome }}
+          INPUT_API_TOKEN: invalid
+          INPUT_STACK_ID: 00000000-0000-4000-8000-000000000000
+          INPUT_STACK_FILE: test/mittwald/stack.yml
+          APP_IMAGE: docker.io/library/nginx:alpine
+        run: |
+          [ "$OUTCOME" = failure ]
+          IMAGE=$(sed -n 's/^ *IMAGE: //p' mittwald/action.yml) mittwald/deploy.sh > log 2>&1 && exit 1
+          grep -q 'Unauthenticated' log
 
   build-script:
     runs-on: ubuntu-26.04

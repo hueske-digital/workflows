@@ -74,6 +74,7 @@ jobs:
 | Path | |
 |---|---|
 | `.github/workflows/` | the five workflows, and `test.yml`, which runs them |
+| `mittwald/` | an action that deploys a container stack to mittwald without a Docker daemon ([mittwald/README.md](mittwald/README.md)) |
 | `scripts/build.sh` | the image build of `image.yml` and `astro.yml`; they fetch it at the commit they are called at |
 | `deploy/` | the action `deploy.yml` runs, with its test against a real webhook |
 | `test/` | what `test.yml` builds: an image, a site, a prepared build, a project with a package from GitHub's npm registry, a Rust crate, and `test/build.sh`, the cases of `scripts/build.sh` |
