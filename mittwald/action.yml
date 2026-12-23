@@ -1,0 +1,32 @@
+name: mittwald
+description: Deploys a container stack to mittwald like mittwald/deploy-container-action, without a Docker daemon.
+
+# The original is a Docker action, which GitHub starts with docker run, and
+# the organization's runners have no Docker daemon. Its image holds one
+# static program for amd64: this takes it out with skopeo and runs it in the
+# job, whose environment it reads for the stack file's {{ .Env.NAME }}.
+inputs:
+  api_token:
+    description: The mStudio API token.
+    required: true
+  stack_id:
+    description: The ID of the container stack.
+    required: true
+  stack_file:
+    description: The stack file, from the repository's root.
+    required: true
+  skip_recreation:
+    description: Services that are not recreated, separated by commas.
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        IMAGE: ghcr.io/mittwald/deploy-container-action:v1.0.7@sha256:dac8d420836bcd5222cf23b80e7be35fcbe5955c6edd9da0fb888b91a01aef6d
+        INPUT_API_TOKEN: ${{ inputs.api_token }}
+        INPUT_STACK_ID: ${{ inputs.stack_id }}
+        INPUT_STACK_FILE: ${{ inputs.stack_file }}
+        INPUT_SKIP_RECREATION: ${{ inputs.skip_recreation }}
+      run: '"$GITHUB_ACTION_PATH/deploy.sh"'

@@ -1,0 +1,5 @@
+services:
+  app:
+    image: '{{ .Env.APP_IMAGE }}'
+    description: test
+    ports: ['3000/tcp']
