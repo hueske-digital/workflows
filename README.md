@@ -63,8 +63,7 @@ jobs:
   daemon), which serve private repositories only. A public repository
   passes `runner: github` to each call, for GitHub's.
 - **Permissions.** The caller grants them per job: `contents: read`,
-  `packages: write` where an image is pushed, and `packages: read` where
-  `node.yml` installs from GitHub's npm registry. A called workflow cannot
+  and `packages: write` where an image is pushed. A called workflow cannot
   take more.
 - **Concurrency** is the caller's, so that of two pushes in a row the
   later one is the last to write `latest`.

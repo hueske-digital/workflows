@@ -1,9 +1,0 @@
-{
-  "name": "workflows-test-packages",
-  "private": true,
-  "type": "module",
-  "packageManager": "pnpm@12.10.1",
-  "dependencies": {
-    "@hueske-digital/dexcom-ts": "0.1.2"
-  }
-}
