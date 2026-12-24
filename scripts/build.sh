@@ -159,7 +159,7 @@ echo "built=true" >> "$GITHUB_OUTPUT"
 # then costs a comparison of the whole file tree and a pull or a push of its
 # own, so that CACHE=none, one layer for the stage and no registry, is
 # faster for a Dockerfile whose stages copy and configure.
-cache=${CACHE:-registry}
+cache=${CACHE:-none}
 case $cache in
   registry) args=(--layers --cache-from "$image/cache") ;;
   none) args=(--layers=false) ;;
