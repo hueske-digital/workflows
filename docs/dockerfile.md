@@ -49,7 +49,7 @@ What costs time on the runners is not what one expects from Docker.
   native code. Their install finds the runner's store with `pnpm-store`
   and downloads nothing.
 - **No layer cache where stages copy and configure** (`cache: none`, the
-  default of `astro.yml`). With a layer for every instruction Buildah
+  default). With a layer for every instruction Buildah
   compares the whole file tree to make each layer and pulls or pushes a
   cache image of its own: 2 to 5 s for a line that only configures, tens
   of seconds once many files are in the image. Without it a stage is one
@@ -91,10 +91,30 @@ A site whose image is Node and `dist/` needs no Dockerfile
 things: a stage named `build` (the input `stage`) that leaves the site in
 `/app/dist` (`stage-path`). Two forms are in use.
 
-**Bundled**, the default for a site: `vite: { ssr: { noExternal: true } }`
-in `astro.config.ts` puts the dependencies of the server's endpoints into
-`dist/server`, and the image is Node and `dist/`, as in
-[`docker/astro.Dockerfile`](../docker/astro.Dockerfile). A site that adds
+**Bundled**, the default for a site: a plugin in `astro.config.ts` puts
+the dependencies of the server's endpoints into `dist/server`, and the
+image is Node and `dist/`, as in
+[`docker/astro.Dockerfile`](../docker/astro.Dockerfile):
+
+```ts
+import type { ViteUserConfig } from 'astro';
+
+function bundleServerDependencies(): NonNullable<ViteUserConfig['plugins']>[number] {
+	return {
+		name: 'bundle-server-dependencies',
+		apply: 'build',
+		config: () => ({ ssr: { noExternal: true } }),
+	};
+}
+
+export default defineConfig({
+	vite: { plugins: [bundleServerDependencies()] },
+});
+```
+
+For the build only: set as `vite.ssr.noExternal` it reaches `astro dev`
+too, which then does not start with a CommonJS package (`require is not
+defined`), as Vite evaluates packages there as ES modules. A site that adds
 to it (a data directory, say) writes the same with a stage before it:
 
 ```dockerfile

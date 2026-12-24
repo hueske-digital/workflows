@@ -30,7 +30,7 @@ jobs:
 | `build-contexts` | | one `name=directory` a line: the directory takes the place of the Dockerfile's stage of that name |
 | `pnpm-store` | | with `prepare`, a path in the build where every `RUN` finds the runner's pnpm store |
 | `paths` | | git pathspecs, one a line: a push or pull request builds only when a file of them changed |
-| `cache` | `registry` | `none` builds one layer a stage and asks no registry |
+| `cache` | `none` | `registry` keeps a layer for every instruction in the registry, for a `RUN` that takes long |
 | `latest` | `branch` | `release` puts `latest` on the newest pushed version tag and gives the default branch its own name as its tag |
 | `push` | `true` | `false` builds only, as for a pull request |
 | `stale-days` | `30` | a scheduled run builds a `latest` of that age; `0` builds every run |
@@ -145,11 +145,11 @@ later build. That pays for a `RUN` that takes long. It has a price for
 every instruction, though: Buildah compares the whole file tree to make
 the layer and pulls or pushes a cache image of its own, 2 to 5 s each also
 for a line that only configures, and tens of seconds once many files are
-in the image. `cache: none` builds one layer a stage and asks no
+in the image. `cache: none`, the default, builds one layer a stage and asks no
 registry: for a Dockerfile whose stages copy and configure it is the
 faster one (one application's image took 155 s with the registry and
-72 s without, a site's 17 s and 11 s). `astro.yml` builds without by
-default (`layer-cache`).
+72 s without, a site's 17 s and 11 s). `astro.yml` does the same
+(`layer-cache`).
 
 Nothing is removed from the registry: the tags `sha-<commit>-<arch>` of
 two architectures and the cache's steps stay.

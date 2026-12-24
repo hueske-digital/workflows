@@ -73,9 +73,9 @@ on:
         type: string
         default: ''
       cache:
-        description: registry keeps a layer for every instruction in the registry, for a Dockerfile with a RUN that takes long; none builds one layer a stage without it, which is faster where stages only copy and configure.
+        description: none builds one layer a stage and asks no registry; registry keeps a layer for every instruction there, for a Dockerfile with a RUN that takes long.
         type: string
-        default: registry
+        default: none
       latest:
         description: branch, where latest is the default branch, or release, where it is the newest pushed version tag and the default branch has its own name as its tag.
         type: string

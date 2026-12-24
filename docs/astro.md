@@ -9,7 +9,7 @@ architecture.
 A site needs no Dockerfile: without one it gets
 [`docker/astro.Dockerfile`](../docker/astro.Dockerfile), Node and `dist/`
 on port 4321, for a site that bundles its server's dependencies
-(`vite: { ssr: { noExternal: true } }`). It is taken at the version the
+([dockerfile.md](dockerfile.md), "Bundled"). It is taken at the version the
 workflow is called at, so a change of it reaches every such site with the
 site's next build.
 
