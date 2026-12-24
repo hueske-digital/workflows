@@ -110,6 +110,16 @@ else
   echo "FAILED: $(grep '^buildah build' "$work/log")"; failed=1
 fi
 
+# The base images' layers as their registry served them: the build and the
+# push share the directory, which is gone after it.
+run push 7
+blobs=$(sed -n 's/^buildah build .*--blob-cache \([^ ]*\) .*/\1/p' "$work/log")
+if [ -n "$blobs" ] && [ ! -e "$blobs" ] && [ "$(grep -c '^buildah push ' "$work/log")" = "$(grep -c -- "^buildah push --blob-cache $blobs " "$work/log")" ]; then
+  echo "ok: the build and every push share the blob cache"
+else
+  echo "FAILED: $(grep '^buildah' "$work/log")"; failed=1
+fi
+
 # paths: a push or a pull request builds only when a file of them changed.
 repo=$work/repo
 git init -q "$repo"

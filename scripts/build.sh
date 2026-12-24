@@ -189,7 +189,13 @@ fi
 # and is in no layer. One without a value is not given. No line of them is
 # ever printed.
 secrets=$(mktemp -d "$RUNNER_TEMP/secrets.XXXXXX")
-trap 'rm -rf "$secrets"' EXIT
+# The layers of the base images as their registry served them. Buildah's
+# storage keeps them unpacked only: without this directory every push
+# compresses them anew and uploads all of them, also where the registry has
+# them (--blob-cache, an option buildah's help does not list).
+blobs=$(mktemp -d "$RUNNER_TEMP/blobs.XXXXXX")
+trap 'rm -rf "$secrets" "$blobs"' EXIT
+args+=(--blob-cache "$blobs")
 while IFS= read -r line; do
   [ -n "$line" ] || continue
   id=${line%%=*} value=${line#*=}
@@ -206,10 +212,10 @@ buildah build "${args[@]}" --tag "$image:build" "$CONTEXT"
 [ "$PUSH" = true ] || exit 0
 if [ "$SINGLE" = true ]; then
   for t in "${tags[@]}"; do
-    buildah push --digestfile "$RUNNER_TEMP/digest" "$image:build" "docker://$image:$t"
+    buildah push --blob-cache "$blobs" --digestfile "$RUNNER_TEMP/digest" "$image:build" "docker://$image:$t"
   done
   echo "digest=$(cat "$RUNNER_TEMP/digest")" >> "$GITHUB_OUTPUT"
   echo "$image@$(cat "$RUNNER_TEMP/digest") as ${tags[*]}" >> "$GITHUB_STEP_SUMMARY"
 else
-  buildah push "$image:build" "docker://$image:${tags[0]}-$ARCH"
+  buildah push --blob-cache "$blobs" "$image:build" "docker://$image:${tags[0]}-$ARCH"
 fi
