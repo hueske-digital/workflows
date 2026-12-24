@@ -167,7 +167,7 @@ jobs:
       - run: docker run --rm -v "$PWD:/repo:ro" -w /repo ghcr.io/renovatebot/renovate:45.38.0 renovate-config-validator --strict --no-global renovate/default.json renovate/weekly.json renovate/astro.json renovate.json
 
   # The runner builds first: what it left takes the place of the
-  # Dockerfile's stage, and its pnpm store is in the build.
+  # Dockerfile's stage.
   prepared:
     uses: ./.github/workflows/image.yml
     permissions:
@@ -184,7 +184,6 @@ jobs:
         mkdir -p ../prepared/stage/out
         echo "the runner $VERSION $(node --version | cut -c1-3) ${PROOF:+with-secret}" > ../prepared/stage/out/built-by
       build-contexts: build=test/prepared/stage
-      pnpm-store: /pnpm/store
       push: ${{ github.event_name != 'pull_request' }}
       runner: github
     secrets:
@@ -207,7 +206,7 @@ jobs:
           printf '%s' "$TOKEN" | podman login --username "$GITHUB_ACTOR" --password-stdin ghcr.io
           got=$(podman run --rm "$IMAGE")
           echo "$got"
-          [ "$got" = "the runner ${GITHUB_REF_NAME//\//-} v24 with-secret"$'\n'"store" ]
+          [ "$got" = "the runner ${GITHUB_REF_NAME//\//-} v24 with-secret" ]
 
   deploy:
     runs-on: ubuntu-26.04

@@ -5,9 +5,8 @@
 # RUNNER, SINGLE, FIRST_ARCH, STALE_DAYS, TOKEN and the run's of GitHub;
 # LATEST, BUILD_SECRETS and PATHS with BEFORE and PR_BASE where a workflow
 # has them).
-# BUILD_VOLUMES, one directory:path a line, is in every RUN of the build
-# at that path. BUILD_CONTEXTS, one name=directory a line, puts a directory in the
-# place of a stage of the Dockerfile, which is then not built. With
+# BUILD_CONTEXTS, one name=directory a line, puts a directory in the place
+# of a stage of the Dockerfile, which is then not built. With
 # CHECK_ONLY it ends once it knows whether this run builds (the output
 # built), before anything is built.
 set -euo pipefail
@@ -180,7 +179,6 @@ while IFS= read -r line; do
   [ -d "$dir" ] || { echo "::error::the build context $name is no directory: $dir"; exit 1; }
   args+=(--build-context "$name=$dir")
 done <<< "${BUILD_CONTEXTS:-}"
-while IFS= read -r line; do [ -z "$line" ] || args+=(--volume "$line"); done <<< "${BUILD_VOLUMES:-}"
 if [ "$cache" = registry ] && [ "$PUSH" = true ] && [ -n "$trusted" ]; then
   args+=(--cache-to "$image/cache")
 fi

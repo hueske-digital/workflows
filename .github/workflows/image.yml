@@ -64,10 +64,6 @@ on:
         description: One name=directory a line; the directory takes the place of the Dockerfile's stage of that name, which is then not built.
         type: string
         default: ''
-      pnpm-store:
-        description: With prepare, a path in the build at which every RUN finds the runner's pnpm store, so that an install there downloads little.
-        type: string
-        default: ''
       paths:
         description: Git pathspecs, one a line; with them a push or a pull request builds only when a file of them changed. Without, every one builds.
         type: string
@@ -223,20 +219,7 @@ jobs:
         env:
           BUILD_SECRETS: ${{ secrets.build-secrets }}
           BUILD_CONTEXTS: ${{ inputs.build-contexts }}
-          PNPM_STORE: ${{ inputs.prepare != '' && inputs.pnpm-store || '' }}
-        run: |
-          set -euo pipefail
-          if [ -n "$PNPM_STORE" ]; then
-            [[ $PNPM_STORE =~ ^(/[A-Za-z0-9_.-]+)+$ ]] || { echo "::error::pnpm-store $PNPM_STORE is no absolute path"; exit 1; }
-            # pnpm names the store with its version's directory (…/store/v10);
-            # the build's pnpm adds that itself.
-            store=$(pnpm store path)
-            case ${store##*/} in v[0-9]*) store=${store%/*} ;; esac
-            mkdir -p "$store"
-            BUILD_VOLUMES="$store:$PNPM_STORE"
-            export BUILD_VOLUMES
-          fi
-          bash "$RUNNER_TEMP/build.sh"
+        run: bash "$RUNNER_TEMP/build.sh"
 
   merge:
     if: inputs.push && fromJSON(inputs.archs)[1] != null && needs.build.outputs.built == 'true'

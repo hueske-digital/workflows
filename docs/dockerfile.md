@@ -46,8 +46,8 @@ What costs time on the runners is not what one expects from Docker.
   application's install and build took 150 s in the image and 20 s on the
   runner.
 - **Make in the image only what belongs to its system**: dependencies with
-  native code. Their install finds the runner's store with `pnpm-store`
-  and downloads nothing.
+  native code. Their install downloads its packages itself: the store of
+  the runner (glibc) holds binaries that do not start on Alpine (musl).
 - **No layer cache where stages copy and configure** (`cache: none`, the
   default). With a layer for every instruction Buildah
   compares the whole file tree to make each layer and pulls or pushes a
@@ -185,7 +185,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build && scripts/assemble.sh /out
 
-# For the image's system; finds the runner's store at /pnpm/store in CI.
+# For the image's system.
 FROM deps AS prod
 RUN pnpm deploy --filter api --prod /deploy/api
 
