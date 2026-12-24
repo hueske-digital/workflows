@@ -28,7 +28,6 @@ jobs:
 | `node-directory` | `.` | with `prepare`, the directory of `package.json` and the lockfile |
 | `node-version-file` | `.nvmrc` | with `prepare`, names the Node version, in that directory |
 | `build-contexts` | | one `name=directory` a line: the directory takes the place of the Dockerfile's stage of that name |
-| `pnpm-store` | | with `prepare`, a path in the build where every `RUN` finds the runner's pnpm store |
 | `paths` | | git pathspecs, one a line: a push or pull request builds only when a file of them changed |
 | `cache` | `none` | `registry` keeps a layer for every instruction in the registry, for a `RUN` that takes long |
 | `latest` | `branch` | `release` puts `latest` on the newest pushed version tag and gives the default branch its own name as its tag |
@@ -123,8 +122,8 @@ the build secrets in their environment. `build-contexts` then puts what
 they left in the place of stages of the Dockerfile, which are not built,
 and the Dockerfile still builds alone. What must be made for the image's
 own system (dependencies with native code) stays in a stage of the
-Dockerfile; with `pnpm-store` its install finds the runner's store and
-downloads only what that lacks.
+Dockerfile and downloads its packages itself: the runner is glibc, an
+Alpine image musl, and pnpm's store does not tell them apart.
 
 ```yaml
     with:
@@ -133,7 +132,6 @@ downloads only what that lacks.
         pnpm build
         scripts/assemble.sh stage/out
       build-contexts: build=stage
-      pnpm-store: /pnpm/store
 ```
 
 ## The layer cache
