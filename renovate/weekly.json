@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Updates on Saturdays, the minor, patch and digest ones in one pull request, the refreshed lock files in another.",
+  "description": "Updates on Saturdays, the minor, patch and digest ones in one pull request, the refreshed lock files in another; patches of Node.js and of official images on any day.",
   "schedule": ["* * * * 6"],
   "lockFileMaintenance": { "schedule": ["* * * * 6"] },
   "rangeStrategy": "bump",
@@ -8,6 +8,14 @@
     {
       "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
       "groupName": "all non-major dependencies"
+    },
+    {
+      "description": "Patches of Node.js and of official images come on any day, in a pull request of their own",
+      "matchDatasources": ["docker", "node-version"],
+      "matchPackageNames": ["/^(?:(?:index\\.)?docker\\.io/)?(?:library/)?[^/]+$/"],
+      "matchUpdateTypes": ["patch"],
+      "schedule": ["at any time"],
+      "groupName": "runtime patches"
     }
   ]
 }
