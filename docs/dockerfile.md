@@ -12,6 +12,9 @@ not Docker.
 - **Images by their full name**: `docker.io/library/nginx:alpine`, not
   `nginx:alpine`. Buildah on the runners refuses a short name ("did not
   resolve to an alias").
+  An image of Docker Hub is pulled through Google's mirror of it
+  (`mirror.gcr.io`), which spares the runners Docker Hub's pull limit, and
+  from Docker Hub itself where the mirror does not have it.
 - **A build secret is read from its file**, in the one `RUN` that needs
   it. Buildah does not know BuildKit's `env=` of a secret mount
   (`--mount=type=secret,id=…,env=…`): a Dockerfile with it fails at that
