@@ -33,6 +33,10 @@ and a release whose registry names no date, such as an image on ghcr.io.
 Another publisher's image on Docker Hub waits, as does any minor: from
 26.15.0, 26.16.1 is a minor.
 
+The version in a Dockerfile's `npm install -g pnpm@12.30.1` is updated with
+the `packageManager` of `package.json`, in one pull request. It has to be a
+full version: `pnpm@12` stays as it is.
+
 Refreshing the lock files updates the indirect dependencies. It has no
 release date Renovate could wait for, so the package manager has to hold
 back what is too young: a pnpm project sets `minimumReleaseAge: 10080`
