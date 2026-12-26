@@ -78,6 +78,16 @@ done
   echo "tags=${tags[*]}"
   echo "version=$version"
 } >> "$GITHUB_OUTPUT"
+# Docker Hub limits the pulls of an address without an account, and the
+# runners share theirs. Google's mirror of it is asked first, for buildah
+# and skopeo; what it does not have comes from Docker Hub.
+mkdir -p "$HOME/.config/containers/registries.conf.d"
+cat > "$HOME/.config/containers/registries.conf.d/docker-hub-mirror.conf" <<'CONF'
+[[registry]]
+location = "docker.io"
+[[registry.mirror]]
+location = "mirror.gcr.io"
+CONF
 file=${FILE:-$CONTEXT/Dockerfile}
 # Also without push: the cache of a private image is read with it.
 printf '%s' "$TOKEN" | buildah login --username "$GITHUB_ACTOR" --password-stdin ghcr.io

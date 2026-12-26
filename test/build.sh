@@ -16,6 +16,8 @@ mkdir "$work/bin" "$work/ctx"
 cat > "$work/bin/buildah" <<'STUB'
 #!/bin/bash
 echo "buildah $*" >> "$LOG"
+# As the real one does: a writer whose reader is gone fails.
+[ "$1" != login ] || cat > /dev/null
 while [ $# -gt 0 ]; do
   [ "$1" != --digestfile ] || echo sha256:0000 > "$2"
   shift
@@ -37,7 +39,7 @@ failed=0
 # run <event> <stale-days>: the step's outputs in $work/out, its calls in $work/log.
 run() {
   : > "$work/log"; : > "$work/out"
-  env PATH="$work/bin:$PATH" LOG="$work/log" GITHUB_OUTPUT="$work/out" GITHUB_STEP_SUMMARY=/dev/null RUNNER_TEMP="$work" \
+  env HOME="$work" PATH="$work/bin:$PATH" LOG="$work/log" GITHUB_OUTPUT="$work/out" GITHUB_STEP_SUMMARY=/dev/null RUNNER_TEMP="$work" \
     GITHUB_EVENT_NAME="$1" STALE_DAYS="$2" GITHUB_REPOSITORY=hueske-digital/demo GITHUB_SHA=0123456789abcdef0123456789abcdef01234567 \
     GITHUB_REF_TYPE="${REF_TYPE:-branch}" GITHUB_REF_NAME="${REF_NAME:-main}" DEFAULT_BRANCH=main GITHUB_ACTOR=test GITHUB_SERVER_URL=https://github.com \
     ARCH=amd64 FIRST_ARCH=amd64 SINGLE=true RUNNER=github PUSH=true TOKEN=t IMAGE= CONTEXT="$work/ctx" FILE= BUILD_ARGS="${ARGS:-}" LABELS= TAGS= PR_HEAD= \
@@ -62,6 +64,12 @@ printf 'FROM docker.io/library/alpine:3\nRUN true\n' > "$work/ctx/Dockerfile"
 run push 7; expect "a push builds" true
 bases=$(grep -o 'digital.hueske.workflows.bases=[0-9a-f]*' "$work/log" | cut -d= -f2)
 [ ${#bases} = 64 ] || { echo "FAILED: no label of the bases in: $(cat "$work/log")"; failed=1; }
+
+if grep -q '^location = "mirror.gcr.io"$' "$work/.config/containers/registries.conf.d/docker-hub-mirror.conf"; then
+  echo "ok: Docker Hub's mirror"
+else
+  echo "FAILED: no mirror of Docker Hub"; failed=1
+fi
 
 STUB_LATEST=$(latest "$bases" "$now") run schedule 7; expect "scheduled, the same base and a young latest" false
 STUB_LATEST=$(latest "$bases" "$now") run push 7; expect "a push builds whatever latest is" true
