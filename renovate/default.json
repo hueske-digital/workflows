@@ -12,6 +12,15 @@
     "enabled": true,
     "schedule": ["* 7-11 * * 1"]
   },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The pnpm a Dockerfile installs with npm; it follows the packageManager of package.json in the same pull request",
+      "managerFilePatterns": ["/(^|/)Dockerfile$/"],
+      "matchStrings": ["npm install -g (?<depName>pnpm)@(?<currentValue>\\d+\\.\\d+\\.\\d+(?:-[\\w.-]+)?)"],
+      "datasourceTemplate": "npm"
+    }
+  ],
   "packageRules": [
     {
       "description": "Minor, patch and digest updates and the refreshed lock files are merged once CI is green, by day: in many repositories the merge deploys",
