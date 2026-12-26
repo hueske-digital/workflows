@@ -2,7 +2,7 @@
   "name": "workflows-test-site",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@11.17.0",
+  "packageManager": "pnpm@12.30.1",
   "scripts": {
     "lint": "node scripts.mjs lint",
     "check": "node scripts.mjs check",
