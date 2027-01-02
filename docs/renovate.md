@@ -16,7 +16,7 @@ extends the presets it needs in its `renovate.json`:
 
 | Preset | |
 |---|---|
-| `default` | a release waits seven days, except a patch of Node.js or of an official image; minor, patch and digest updates, and on Mondays the refreshed lock files, are merged once CI is green, between 7:00 and 21:59 in Berlin; a major is assigned to fabianhueske and twiesing |
+| `default` | a release waits seven days, except a patch of Node.js or of an official image; minor, patch and digest updates, and on Mondays the refreshed lock files, are merged once CI is green, between 7:00 and 21:59 in Berlin; a major comes on the first Saturday of the month between 7:00 and 11:59 and is assigned to fabianhueske and twiesing |
 | `weekly` | for sites and applications, where a merge deploys: updates on Saturdays between 7:00 and 11:59 in Berlin, the minor, patch and digest ones in one pull request, the refreshed lock files in another; patches of Node.js and of official images on any day, in one pull request |
 | `astro` | Astro's majors together with its integrations', TypeScript below 7 |
 
@@ -38,7 +38,9 @@ the `packageManager` of `package.json`, in one pull request. It has to be a
 full version: `pnpm@12` stays as it is.
 
 The hosted Renovate visits an active repository about every four hours: a
-window shorter than that misses some of them for a week.
+window shorter than that misses some of them for a week, a major for a
+month. Renovate's limit of two new pull requests an hour (`prHourlyLimit`)
+does not hold for majors, which it could hold back past their window.
 
 Refreshing the lock files updates the indirect dependencies. It has no
 release date Renovate could wait for, so the package manager has to hold
