@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "What every repository shares: a release waits seven days, except a patch of Node.js or of an official image; minor, patch and digest updates and a weekly refresh of the lock files are merged by day once CI is green, majors by hand.",
+  "description": "What every repository shares: a release waits seven days, except a patch of Node.js or of an official image; minor, patch and digest updates and a weekly refresh of the lock files are merged by day once CI is green; majors come once a month and are merged by hand.",
   "extends": ["config:recommended", ":semanticCommits"],
   "timezone": "Europe/Berlin",
   "minimumReleaseAge": "7 days",
@@ -29,8 +29,10 @@
       "automergeSchedule": ["* 7-21 * * *"]
     },
     {
-      "description": "A new major may need work: merged by hand after its upgrade guide",
+      "description": "A new major may need work: on the first Saturday of the month, merged by hand after its upgrade guide",
       "matchUpdateTypes": ["major"],
+      "schedule": ["* 7-11 1-7 * 6"],
+      "prHourlyLimit": 0,
       "automerge": false,
       "assignees": ["fabianhueske", "twiesing"]
     },
